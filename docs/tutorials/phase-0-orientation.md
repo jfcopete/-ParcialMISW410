@@ -1,75 +1,52 @@
 # Tutorial Shaman — Orientación de Fase 0
 
-> Proyecto: quantum readiness assessment de **Aurora Ledger**, una financiera ficticia.
-> Fuente: https://youtube.com/shorts/HVyflEu7pzQ y el video completo https://youtu.be/qtp9pMcbOUQ
-> Modo: todavía no hay modo de construcción activo. Esta guía orienta; no es una slice de implementación.
+> Proyecto: quantum readiness assessment de **Aurora Ledger**.
+> Fuente: https://youtube.com/shorts/HVyflEu7pzQ y https://youtu.be/qtp9pMcbOUQ
+> Modo activo: **Co-Builder**.
 > Investigación verificada: 2026-12-25.
 
-Shaman no entrega la solución del proyecto en la primera página. Primero fija el objetivo, el alcance y las reglas de seguridad. El código y las pruebas llegan después, slice por slice, cuando apruebes el brief y la arquitectura.
+Esta guía orienta. Todavía no implementa slices. La arquitectura está en `docs/architecture.md` y espera aprobación.
 
-## Qué pide el video, en una frase
+## Qué vas a poder demostrar
 
-Construir un laboratorio cloud pequeño de una empresa financiera ficticia y demostrar, con evidencia, que sabes descubrir, inventariar, evaluar, priorizar y reportar su preparación frente a un computador cuántico criptográficamente relevante.
+Al terminar el MVP deberías recorrer, en el portal local, un assessment de Aurora Ledger hecho sobre tu laboratorio AWS:
 
-El short es el paso 5 de la ruta del video largo. Los pasos anteriores importan porque el assessment falla si se saltan:
+1. Discovery solo de ese laboratorio.
+2. Inventario criptográfico con evidencia.
+3. Clasificación que separa intercambio de claves, firma del certificado y cifrado en reposo.
+4. Priorización por confidencialidad, vida útil del dato y criticidad.
+5. Informe y hoja de ruta.
 
-1. Aprender lo clásico que vas a inventariar: TLS, PKI, certificados, y la diferencia entre confidencialidad en tránsito y firma.
-2. Conocer los reemplazos NIST: ML-KEM para establecer secretos, ML-DSA y SLH-DSA para firmas, y el uso temporal de híbridos.
-3. Practicar las cuatro habilidades del puesto: discovery, evaluación de riesgo, crypto-agility y plan de migración.
-4. Elegir una especialidad. Este proyecto es la especialidad de cloud security aplicada a dependencias criptográficas.
+## Decisiones ya tomadas
 
-## Los cinco actos del assessment
+- Construimos juntos, en modo Co-Builder.
+- El laboratorio es AWS real, en tu cuenta.
+- El código nuevo irá en `quantum-readiness/`. La app de cafés no se toca.
+- El MVP incluye portal web local, además del inventario y el informe.
+- Track A. El probe no sale de la allowlist del laboratorio.
 
-| Acto del video | Pregunta que debes poder responder | Evidencia mínima en el repo |
-| --- | --- | --- |
-| Discovery | ¿Dónde usa criptografía Aurora Ledger? | Lista de endpoints, certificados y almacenes observados, solo dentro del laboratorio |
-| Document | ¿Quedó escrito de forma repetible? | Inventario con dueño, algoritmo, propósito, protocolo y fuente de la evidencia |
-| Assess | ¿Qué depende de clave pública vulnerable a Shor? | Clasificación separada de intercambio de claves, firma y cifrado simétrico |
-| Prioritize | ¿Qué se migra primero y por qué? | Puntaje con confidencialidad, vida útil del dato, exposición y criticidad |
-| Report | ¿Qué haría el CISO el próximo trimestre? | Informe y hoja de ruta por oleadas, con supuestos y fuera de alcance |
+## Tres distinciones que el assessment no puede mezclar
 
-## Laboratorio mínimo que describe el video
+**Intercambio de claves y firma no son el mismo hallazgo.** Un listener puede negociar un grupo híbrido en TLS 1.3 y seguir presentando un certificado RSA. Lo primero reduce harvest-now-decrypt-later. Lo segundo sigue siendo firma clásica. AWS indica que los certificados post-cuánticos de ACM apuntan a 2027, así que un certificado ACM actual entra en el inventario como firma clásica.
 
-Aurora Ledger necesita estos cinco componentes, aunque el MVP los simule en local:
+**El nombre de la política no es la evidencia.** Una política con `PQ` en el nombre ofrece intercambio híbrido solo en TLS 1.3. Un cliente TLS 1.2 sobre esa política sigue con intercambio clásico. Por eso el diseño usa el grupo observado y el campo `tls_keyexchange` de los connection logs del ALB.
 
-1. Aplicación web de banca ficticia.
-2. Balanceador o terminación TLS delante de esa aplicación.
-3. Certificados digitales del laboratorio.
-4. Almacenamiento cifrado.
-5. Backend.
+**AES-256 en S3 no se reporta como RSA.** S3 cifra objetos nuevos con SSE-S3 por defecto. El assessment registra ese control y reserva la prioridad alta para la clave pública que protege datos de larga vida en tránsito.
 
-Un hallazgo típico que el assessment debe saber separar: el balanceador puede negociar intercambio híbrido en TLS 1.3 y, al mismo tiempo, presentar un certificado RSA o ECDSA. Lo primero reduce harvest-now-decrypt-later en tránsito. Lo segundo sigue siendo una dependencia de firma clásica.
+## Límite de observación de este entorno
 
-## Reglas que este tutorial no negocia
+El Python de trabajo enlaza OpenSSL 3.0.13. Esa versión no basta para afirmar que un handshake negoció X25519MLKEM768. El tutorial exigirá OpenSSL 3.5 o posterior para el probe de grupo, y tratará los logs del balanceador como segunda evidencia. Si falta ambas, el hallazgo se marca como no observado. No se completa con una suposición.
 
-- Solo se observa el laboratorio propio o una allowlist declarada. Un assessment no es permiso para escanear terceros.
-- No se extraen claves privadas ni se intenta romper TLS.
-- Los datos, clientes y saldos de Aurora Ledger son sintéticos.
-- AES y hashes actuales no se clasifican como “rotos por Shor” solo por existir. El riesgo cuántico de Shor cae sobre RSA, Diffie-Hellman de cuerpo finito y criptografía de curva elíptica. Grover reduce el margen de la búsqueda simétrica; por eso se registra el tamaño, no se trata igual que RSA.
-- “Deprecated” en NIST IR 8547 no significa “roto esta semana”. Significa que el dueño del dato tiene que decidir con el riesgo delante, dentro de un calendario.
+## Qué falta para empezar a construir
 
-## Cómo se va a enseñar
+Aprueba `docs/architecture.md`. En esa misma respuesta, indica si el laboratorio usará un dominio tuyo con validación DNS en ACM, o un certificado de laboratorio importado a ACM.
 
-Cuando cierres la Fase 0, cada slice tendrá una guía en `docs/tutorials/` con un dominio juguete que no es banca ni cloud. El objetivo es aprender el patrón (inventario, clasificación, allowlist, priorización) y luego aplicarlo tú al laboratorio real del proyecto.
-
-En modo `Learner-Builds`, las guías no incluyen el código de Aurora Ledger. En modo `Co-Builder`, construimos el slice juntos y explicamos cada decisión.
-
-## Qué tienes que decidir ahora
-
-Responde la ronda de Fase 0:
-
-1. ¿`Learner-Builds` o `Co-Builder`?
-2. ¿Laboratorio local, AWS, Azure, o local primero y cloud después?
-3. ¿Carpeta nueva dentro de este repo, o proyecto aparte? La app de cafés no se toca salvo que pidas lo contrario.
-4. ¿MVP con CLI, inventario e informe, o también portal web?
-5. ¿Track A con discovery allowlisted?
-
-Con esas respuestas se cierra el brief, se escribe `docs/architecture.md` y recién entonces empieza el tutorial de Slice 0.
+Después de esa aprobación empieza la Fase 1: andamiaje en `quantum-readiness/`, sin desplegar AWS todavía, y la guía de Slice 0 con un dominio juguete distinto de la banca.
 
 ## Fuentes para leer antes de aprobar
 
 - NIST IR 8547: https://csrc.nist.gov/pubs/ir/8547/final
-- NIST PQC: https://csrc.nist.gov/projects/post-quantum-cryptography
-- NCCoE, inventario criptográfico: https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/FAQ/index.html
-- CISA quantum-readiness: https://www.cisa.gov/resources-tools/resources/quantum-readiness-migration-post-quantum-cryptography
-- AWS ALB y políticas PQ: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
+- Políticas TLS del ALB: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
+- Connection logs del ALB: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-connection-logs.html
+- Cifrado por defecto de S3: https://docs.aws.amazon.com/AmazonS3/latest/userguide/default-bucket-encryption.html
+- Plan PQC de AWS: https://aws.amazon.com/security/post-quantum-cryptography/
