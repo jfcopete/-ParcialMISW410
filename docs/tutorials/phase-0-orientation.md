@@ -4,8 +4,9 @@
 > Fuente: https://youtube.com/shorts/HVyflEu7pzQ y https://youtu.be/qtp9pMcbOUQ
 > Modo activo: **Co-Builder**.
 > Investigación verificada: 2026-12-25.
+> Fase 0 cerrada. La arquitectura fue aprobada y el certificado del laboratorio se importa a ACM.
 
-Esta guía orienta. Todavía no implementa slices. La arquitectura está en `docs/architecture.md` y espera aprobación.
+Esta guía orienta. Las guías de implementación empiezan en `docs/tutorials/slice-0-bootstrap.md`.
 
 ## Qué vas a poder demostrar
 
@@ -37,11 +38,9 @@ Al terminar el MVP deberías recorrer, en el portal local, un assessment de Auro
 
 El Python de trabajo enlaza OpenSSL 3.0.13. Esa versión no basta para afirmar que un handshake negoció X25519MLKEM768. El tutorial exigirá OpenSSL 3.5 o posterior para el probe de grupo, y tratará los logs del balanceador como segunda evidencia. Si falta ambas, el hallazgo se marca como no observado. No se completa con una suposición.
 
-## Qué falta para empezar a construir
+## Estado después de aprobar la arquitectura
 
-Aprueba `docs/architecture.md`. En esa misma respuesta, indica si el laboratorio usará un dominio tuyo con validación DNS en ACM, o un certificado de laboratorio importado a ACM.
-
-Después de esa aprobación empieza la Fase 1: andamiaje en `quantum-readiness/`, sin desplegar AWS todavía, y la guía de Slice 0 con un dominio juguete distinto de la banca.
+La Fase 1 ya dejó el andamiaje en `quantum-readiness/` y las guías de Slice 0 y Slice 1. AWS todavía no se despliega. El siguiente paso es revisar esas dos guías. Si no hay cambios, se escriben juntas las pruebas Red de la allowlist.
 
 ## Fuentes para leer antes de aprobar
 

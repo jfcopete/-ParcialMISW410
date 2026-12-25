@@ -1,7 +1,8 @@
 # Aurora Ledger — Architecture
 
-> Estado: **borrador de Fase 0, pendiente de aprobación**.
+> Estado: **aprobada el 2026-12-25**.
 > Track A. Modo: Co-Builder. Investigación: 2026-12-25.
+> Certificado del laboratorio: importado a ACM. El probe usa el DNS del balanceador y registra el desajuste de nombre como hallazgo aparte.
 > La app de cafés en `src/` queda fuera de este diseño.
 
 ## 1. Overview & Lean MVP vs. Scale-Out Split
@@ -14,8 +15,8 @@
 - **Qué se recorta:** Organizations, AWS Private CA, RDS, EKS, Config conformance packs, escaneo de Internet y un segundo proveedor cloud. Private CA añade una CA gestionada que el assessment no necesita para observar un certificado de listener. RDS duplicaría el backend sin cambiar la pregunta criptográfica del MVP: el dato en reposo ya se observa en S3.
 - **Qué se conserva desde el día 1:** allowlist fail-closed, separación entre intercambio de claves y firma, evidencia citada, datos sintéticos, destrucción del stack, y el portal sin exposición pública.
 - **Postura del laboratorio:** el listener HTTPS se crea con una política TLS clásica explícita, por ejemplo `ELBSecurityPolicy-TLS13-1-2-2021-06`, y un certificado ACM RSA o ECDSA. Así el assessment tiene un hallazgo real y reproducible. La política PQ queda como recomendación de la hoja de ruta, no como estado inicial. No se habilita TLS 1.0 ni 1.1: el laboratorio enseña riesgo cuántico sobre una postura clásica todavía usual, no un servicio roto hoy.
-- **Certificado:** si el alumno tiene un dominio, ACM valida por DNS. Si no, se importa a ACM un certificado de laboratorio y el probe se hace contra el DNS del balanceador, registrando el desajuste de nombre como hallazgo aparte. La clave privada del certificado importado no se guarda en git.
-- **Costo:** ALB y una instancia pequeña generan costo mientras el stack existe. El MVP incluye etiqueta de proyecto, alarma de presupuesto y `destroy`. No se despliega nada hasta que el alumno confirme cuenta, región y la vía del certificado.
+- **Certificado:** decisión cerrada. Se importa a ACM un certificado de laboratorio y el probe se hace contra el DNS del balanceador, registrando el desajuste de nombre como hallazgo aparte. La clave privada se genera fuera de git y se pasa al despliegue por un archivo local ignorado.
+- **Costo:** ALB y una instancia pequeña generan costo mientras el stack existe. El MVP incluye etiqueta de proyecto, alarma de presupuesto y `destroy`. El despliegue espera a que existan credenciales AWS y a que el slice del laboratorio esté listo. La región por defecto sigue siendo `us-east-1`.
 
 ## 3. System & Trust-Boundary Diagram
 
@@ -103,6 +104,4 @@ quantum-readiness/
 
 ## 8. Decisiones que cierran la Fase 0
 
-La arquitectura asume lo ya elegido: Co-Builder, AWS, carpeta nueva, portal y Track A con discovery allowlisted.
-
-Antes del primer despliegue hace falta una sola confirmación operativa: dominio propio con ACM, o certificado de laboratorio importado. Esa confirmación puede llegar al aprobar este documento.
+Aprobadas el 2026-12-25: Co-Builder, AWS, carpeta `quantum-readiness/`, portal local, Track A con discovery allowlisted, y certificado de laboratorio importado a ACM.

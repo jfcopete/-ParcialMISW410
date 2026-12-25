@@ -1,0 +1,11 @@
+.venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.egg-info/
+dist/
+build/
+infra/lab-cert.pem
+infra/lab-key.pem

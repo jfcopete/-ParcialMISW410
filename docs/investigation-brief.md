@@ -1,6 +1,6 @@
 # Investigation Brief — Quantum Readiness Assessment (Aurora Ledger)
 
-> Estado: **decisiones de alcance registradas**. La arquitectura queda pendiente de aprobación antes de la Fase 1.
+> Estado: **Fase 0 cerrada el 2026-12-25**. Brief y arquitectura aprobados.
 > Fecha de investigación: 2026-12-25.
 > Modo activo: **Co-Builder**.
 
@@ -84,7 +84,7 @@
 - [x] MVP: inventario, informe y roadmap, más portal web.
 - [x] Track A con discovery solo sobre el laboratorio.
 
-Queda abierta una decisión de despliegue, que no bloquea la arquitectura: dominio propio con validación DNS en ACM, o certificado de laboratorio importado a ACM y assessment contra el DNS del balanceador.
+- [x] Certificado: laboratorio importado a ACM. El probe usa el DNS del balanceador y registra el desajuste de nombre como hallazgo aparte.
 
 ## 6. Fuentes primarias consultadas (2026-12-25)
 
